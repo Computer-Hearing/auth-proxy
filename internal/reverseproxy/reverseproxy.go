@@ -44,6 +44,20 @@ func newProxy(target *url.URL, stripFirst bool, logger *slog.Logger) *httputil.R
 		Rewrite: func(pr *httputil.ProxyRequest) {
 			pr.SetURL(target)
 
+			// SetURL перезаписывает исходящий Host на target.Host.
+			// Coolify (Traefik) и другие прокси маршрутизируют по Host,
+			// поэтому возвращаем исходный домен запроса.
+			pr.Out.Host = pr.In.Host
+
+			// Rewrite-хук удаляет X-Forwarded-*, поэтому восстанавливаем их.
+			// X-Forwarded-For копим от клиента, Proto берём от ingress (Caddy),
+			// если он его прислал: auth-proxy слушает уже после TLS.
+			pr.Out.Header["X-Forwarded-For"] = pr.In.Header["X-Forwarded-For"]
+			pr.SetXForwarded()
+			if proto := pr.In.Header.Get("X-Forwarded-Proto"); proto != "" {
+				pr.Out.Header.Set("X-Forwarded-Proto", proto)
+			}
+
 			if stripFirst {
 				pr.Out.URL.Path = StripFirstPath(pr.In.URL.Path)
 				pr.Out.URL.RawPath = ""

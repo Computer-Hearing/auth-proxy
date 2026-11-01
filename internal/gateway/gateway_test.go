@@ -175,6 +175,29 @@ func TestRouteNotFound(t *testing.T) {
 	}
 }
 
+func TestProxy_PreservesForwardedHost(t *testing.T) {
+	gotCh := make(chan string, 1)
+	backend := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotCh <- r.Host
+		w.WriteHeader(http.StatusOK)
+	}))
+	t.Cleanup(backend.Close)
+
+	g := newGateway(t, testRoles, []config.RouteConfig{
+		{Prefix: "/", Host: "app.example.com", Target: backend.URL},
+	}, 0)
+
+	rec := do(g, http.MethodGet, "internal:5000", "/", map[string]string{
+		"X-Forwarded-Host": "app.example.com",
+	})
+	if rec.Code != http.StatusOK {
+		t.Fatalf("got %d, want 200", rec.Code)
+	}
+	if gotHost := <-gotCh; gotHost != "app.example.com" {
+		t.Errorf("upstream Host: got %q, want app.example.com", gotHost)
+	}
+}
+
 func TestRequestHost(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "http://Grafana.Example.com:5000/", nil)
 	if got := requestHost(req); got != "grafana.example.com" {

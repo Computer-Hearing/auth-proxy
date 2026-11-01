@@ -72,6 +72,11 @@ routes:
 Host для выбора маршрута берётся из `X-Forwarded-Host` (его ставит ingress),
 fallback — `Host` запроса.
 
+В upstream уходит исходный `Host` (нормализованный домен), а не адрес из
+`target`: это нужно, когда за прокси стоит ещё один роутер (Traefik, Coolify).
+`X-Forwarded-Host` выставляется в тот же домен, `X-Forwarded-Proto` берётся из
+запроса ingress (обычно `https`), `X-Forwarded-For` дополняется адресом клиента.
+
 ## Админка
 
 - `GET /_admin/` — встроенная HTML+JS-страница (редактор JSON).

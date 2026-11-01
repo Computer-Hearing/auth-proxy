@@ -99,6 +99,48 @@ func TestProxy_StripFirstPrefix(t *testing.T) {
 	}
 }
 
+func TestProxy_PreservesOriginalHost(t *testing.T) {
+	type seen struct {
+		host, xfh, xfp string
+	}
+	gotCh := make(chan seen, 1)
+	backend := startBackend(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotCh <- seen{
+			host: r.Host,
+			xfh:  r.Header.Get("X-Forwarded-Host"),
+			xfp:  r.Header.Get("X-Forwarded-Proto"),
+		}
+		w.WriteHeader(http.StatusOK)
+	}))
+
+	h := mustNew(t, config.RouteConfig{
+		Prefix:           "/inference",
+		Target:           backend.URL,
+		StripFirstPrefix: true,
+	})
+
+	req := httptest.NewRequest(http.MethodGet, "http://proxy.local/inference/api", nil)
+	req.Host = "inference.kuronami.fun"
+	req.Header.Set("X-Forwarded-Proto", "https")
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("got code %d, want %d", rec.Code, http.StatusOK)
+	}
+
+	got := <-gotCh
+	if got.host != "inference.kuronami.fun" {
+		t.Errorf("upstream Host: got %q, want %q", got.host, "inference.kuronami.fun")
+	}
+	if got.xfh != "inference.kuronami.fun" {
+		t.Errorf("X-Forwarded-Host: got %q, want %q", got.xfh, "inference.kuronami.fun")
+	}
+	if got.xfp != "https" {
+		t.Errorf("X-Forwarded-Proto: got %q, want %q", got.xfp, "https")
+	}
+}
+
 func TestRedirect(t *testing.T) {
 	plain := mustNew(t, config.RouteConfig{Prefix: "/redir", Target: "http://login:8084/login", Redirect: true})
 	strip := mustNew(t, config.RouteConfig{Prefix: "/redir-strip", Target: "http://login:8084/login", Redirect: true, StripFirstPrefix: true})

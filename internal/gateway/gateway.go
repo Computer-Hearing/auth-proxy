@@ -112,6 +112,10 @@ func (g *Gateway) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		slog.String("path", r.URL.Path),
 		slog.String("target", rule.Route.Target),
 	)
+
+	// Upstream должен видеть исходный домен (Coolify роутит по Host),
+	// а не target. requestHost уже учёл X-Forwarded-Host.
+	r.Host = host
 	rule.Upstream.ServeHTTP(w, r)
 }
 
