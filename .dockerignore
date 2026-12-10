@@ -1,13 +1,12 @@
-# Секреты и локальные конфиги - не попадают в образ
+# Local secrets and machine-specific config
 .env
+**/.env
 config.yaml
-internal/config/example.env
-internal/config/example.config.yaml
-internal/config/README.md
 
-# VCS
+# VCS / IDE
 .git
 .gitignore
+.idea
 
 # Docker
 Dockerfile
@@ -15,5 +14,19 @@ Dockerfile
 docker-stack.yml
 docker-compose.yml
 
-# Артефакты сборки
+# Old monolith and frontend sources are not needed in Go image builds
+legacy
+frontend
+auth/frontend
+auth/login-frontend
+proxy/frontend
+scripts
+package.json
+package-lock.json
+go.work
+go.work.sum
+
+# Build output
+**/dist
+**/node_modules
 *.md

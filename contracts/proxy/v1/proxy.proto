@@ -1,0 +1,91 @@
+syntax = "proto3";
+
+package proxy.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Computer-Hearing/auth-proxy/contracts/gen/go/proxy/v1;proxyv1";
+
+service AdminService {
+  rpc ListRoutes(ListRoutesRequest) returns (ListRoutesResponse);
+  rpc GetRoute(GetRouteRequest) returns (GetRouteResponse);
+  rpc CreateRoute(CreateRouteRequest) returns (CreateRouteResponse);
+  rpc UpdateRoute(UpdateRouteRequest) returns (UpdateRouteResponse);
+  rpc DeleteRoute(DeleteRouteRequest) returns (DeleteRouteResponse);
+}
+
+message Route {
+  int64 id = 1;
+  string host = 2;
+  string prefix = 3;
+  string target = 4;
+  bool redirect = 5;
+  bool strip_first_prefix = 6;
+  string auth_method = 7;
+  repeated string required_roles = 8;
+  bool enabled = 9;
+  int32 priority = 10;
+  google.protobuf.Timestamp created_at = 11;
+  google.protobuf.Timestamp updated_at = 12;
+}
+
+message ListRoutesRequest {
+  string query = 1;
+  int32 limit = 2;
+  int32 offset = 3;
+}
+
+message ListRoutesResponse {
+  repeated Route routes = 1;
+  int64 total = 2;
+}
+
+message GetRouteRequest {
+  int64 id = 1;
+}
+
+message GetRouteResponse {
+  Route route = 1;
+}
+
+message CreateRouteRequest {
+  string host = 1;
+  string prefix = 2;
+  string target = 3;
+  bool redirect = 4;
+  bool strip_first_prefix = 5;
+  string auth_method = 6;
+  repeated string required_roles = 7;
+  optional bool enabled = 8;
+  int32 priority = 9;
+}
+
+message CreateRouteResponse {
+  Route route = 1;
+}
+
+message UpdateRouteRequest {
+  int64 id = 1;
+  optional string host = 2;
+  optional string prefix = 3;
+  optional string target = 4;
+  optional bool redirect = 5;
+  optional bool strip_first_prefix = 6;
+  optional string auth_method = 7;
+  repeated string required_roles = 8;
+  optional bool enabled = 9;
+  optional int32 priority = 10;
+  // Явный признак замены списка ролей: у repeated-полей в proto3 нет presence,
+  // поэтому пустой список нельзя отличить от отсутствующего поля.
+  bool replace_required_roles = 11;
+}
+
+message UpdateRouteResponse {
+  Route route = 1;
+}
+
+message DeleteRouteRequest {
+  int64 id = 1;
+}
+
+message DeleteRouteResponse {}
