@@ -26,7 +26,4 @@ COPY --from=build /out/auth /usr/local/bin/auth
 USER app
 EXPOSE 6000 6001
 
-HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=3 \
-    CMD wget -qO- http://127.0.0.1:6000/healthz >/dev/null || exit 1
-
 ENTRYPOINT ["/usr/local/bin/auth"]

@@ -26,7 +26,4 @@ COPY --from=build /out/proxy /usr/local/bin/proxy
 USER app
 EXPOSE 5000 5001
 
-HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=3 \
-    CMD wget -qO- http://127.0.0.1:5000/healthz >/dev/null || exit 1
-
 ENTRYPOINT ["/usr/local/bin/proxy"]
