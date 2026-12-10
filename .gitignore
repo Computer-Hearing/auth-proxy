@@ -2,3 +2,17 @@
 config.yaml
 .idea/
 *.db
+*.log
+
+# Node/frontend build output
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+.vite/
+**/.vite/
+.taste-skill/
+
+# OS
+.DS_Store
+Thumbs.db

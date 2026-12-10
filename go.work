@@ -1,0 +1,8 @@
+go 1.27.1
+
+use (
+	./auth/backend
+	./contracts/gen/go
+	./proxy/backend
+	./shared/go
+)

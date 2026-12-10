@@ -1,0 +1,69 @@
+{
+	admin off
+	# email {$ACME_EMAIL}
+
+	# Caddy спрашивает proxy, можно ли выпускать сертификат для домена.
+	# 200 — есть enabled route с явным host; 404 — нет.
+	on_demand_tls {
+		ask http://proxy:5000/_caddy/ask
+	}
+}
+
+# Публичный auth-домен: /api/login, /api/logout, /user/me, /healthz.
+{$AUTH_ADDR:http://auth.localhost} {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+	}
+
+	@caddy_auth path /_caddy/auth
+	respond @caddy_auth 404
+
+	reverse_proxy auth:6000
+}
+
+# Защищённое приложение. Если сессии нет, proxy сам решает: редирект или 401.
+{$APP_ADDR:http://app.localhost} {
+	encode zstd gzip
+
+	@options method OPTIONS
+	handle @options {
+		reverse_proxy proxy:5000
+	}
+
+	route {
+		request_header -X-Auth-User-Id
+		request_header -X-Auth-User-Role
+
+		forward_auth auth:6000 {
+			uri /_caddy/auth
+			copy_headers X-Auth-User-Id X-Auth-User-Role
+		}
+
+		reverse_proxy proxy:5000
+	}
+}
+
+# Admin API. Caddy не ходит в admin-листенеры напрямую: только через proxy.
+{$ADMIN_ADDR:http://admin.localhost} {
+	encode zstd gzip
+
+	@options method OPTIONS
+	handle @options {
+		reverse_proxy proxy:5000
+	}
+
+	route {
+		request_header -X-Auth-User-Id
+		request_header -X-Auth-User-Role
+
+		forward_auth auth:6000 {
+			uri /_caddy/auth
+			copy_headers X-Auth-User-Id X-Auth-User-Role
+		}
+
+		reverse_proxy proxy:5000
+	}
+}

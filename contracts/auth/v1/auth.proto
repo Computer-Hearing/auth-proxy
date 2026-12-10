@@ -1,0 +1,133 @@
+syntax = "proto3";
+
+package auth.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Computer-Hearing/auth-proxy/contracts/gen/go/auth/v1;authv1";
+
+service AdminService {
+  rpc ListUsers(ListUsersRequest) returns (ListUsersResponse);
+  rpc GetUser(GetUserRequest) returns (GetUserResponse);
+  rpc CreateUser(CreateUserRequest) returns (CreateUserResponse);
+  rpc UpdateUser(UpdateUserRequest) returns (UpdateUserResponse);
+  rpc SetUserDisabled(SetUserDisabledRequest) returns (SetUserDisabledResponse);
+  rpc DeleteUser(DeleteUserRequest) returns (DeleteUserResponse);
+  rpc ResetUserPassword(ResetUserPasswordRequest) returns (ResetUserPasswordResponse);
+  rpc RevokeUserSessions(RevokeUserSessionsRequest) returns (RevokeUserSessionsResponse);
+  rpc ListAuditLog(ListAuditLogRequest) returns (ListAuditLogResponse);
+}
+
+message User {
+  int64 id = 1;
+  string login = 2;
+  string email = 3;
+  string full_name = 4;
+  string role = 5;
+  int32 role_rank = 6;
+  bool disabled = 7;
+  reserved 8;
+  reserved "must_change_password";
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+  google.protobuf.Timestamp last_login_at = 11;
+}
+
+message ListUsersRequest {
+  string query = 1;
+  int32 limit = 2;
+  int32 offset = 3;
+}
+
+message ListUsersResponse {
+  repeated User users = 1;
+  int64 total = 2;
+}
+
+message GetUserRequest {
+  int64 id = 1;
+}
+
+message GetUserResponse {
+  User user = 1;
+}
+
+message CreateUserRequest {
+  string login = 1;
+  string email = 2;
+  string full_name = 3;
+  string role = 4;
+  // Если пусто — auth сгенерирует пароль и вернёт его один раз.
+  string password = 5;
+}
+
+message CreateUserResponse {
+  User user = 1;
+  string initial_password = 2;
+}
+
+message UpdateUserRequest {
+  int64 id = 1;
+  optional string email = 2;
+  optional string full_name = 3;
+  optional string role = 4;
+}
+
+message UpdateUserResponse {
+  User user = 1;
+}
+
+message SetUserDisabledRequest {
+  int64 id = 1;
+  bool disabled = 2;
+}
+
+message SetUserDisabledResponse {
+  User user = 1;
+}
+
+message DeleteUserRequest {
+  int64 id = 1;
+}
+
+message DeleteUserResponse {}
+
+message ResetUserPasswordRequest {
+  int64 id = 1;
+  // Если пусто — auth сгенерирует пароль и вернёт его один раз.
+  string password = 2;
+}
+
+message ResetUserPasswordResponse {
+  string initial_password = 1;
+  User user = 2;
+}
+
+message RevokeUserSessionsRequest {
+  int64 id = 1;
+}
+
+message RevokeUserSessionsResponse {}
+
+message AuditEntry {
+  int64 id = 1;
+  int64 actor_id = 2;
+  string action = 3;
+  string entity = 4;
+  string entity_id = 5;
+  string ip = 6;
+  string user_agent = 7;
+  google.protobuf.Timestamp created_at = 8;
+}
+
+message ListAuditLogRequest {
+  int32 limit = 1;
+  int32 offset = 2;
+  string entity = 3;
+  string entity_id = 4;
+}
+
+message ListAuditLogResponse {
+  repeated AuditEntry entries = 1;
+  int64 total = 2;
+}
