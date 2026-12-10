@@ -26,8 +26,8 @@ CREATE TABLE IF NOT EXISTS auth.users (
     last_login_at TIMESTAMPTZ
 );
 
-CREATE UNIQUE INDEX IF NOT EXISTS auth.users_login_lower_uidx ON auth.users (lower(login));
-CREATE INDEX IF NOT EXISTS auth.users_role_id_idx ON auth.users (role_id);
+CREATE UNIQUE INDEX IF NOT EXISTS users_login_lower_uidx ON auth.users (lower(login));
+CREATE INDEX IF NOT EXISTS users_role_id_idx ON auth.users (role_id);
 
 CREATE TABLE IF NOT EXISTS auth.audit_log (
     id BIGSERIAL PRIMARY KEY,
@@ -42,6 +42,6 @@ CREATE TABLE IF NOT EXISTS auth.audit_log (
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE INDEX IF NOT EXISTS auth.audit_log_created_at_idx ON auth.audit_log (created_at DESC);
-CREATE INDEX IF NOT EXISTS auth.audit_log_actor_id_idx ON auth.audit_log (actor_id);
-CREATE INDEX IF NOT EXISTS auth.audit_log_entity_idx ON auth.audit_log (entity, entity_id);
+CREATE INDEX IF NOT EXISTS audit_log_created_at_idx ON auth.audit_log (created_at DESC);
+CREATE INDEX IF NOT EXISTS audit_log_actor_id_idx ON auth.audit_log (actor_id);
+CREATE INDEX IF NOT EXISTS audit_log_entity_idx ON auth.audit_log (entity, entity_id);

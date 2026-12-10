@@ -17,5 +17,5 @@ CREATE TABLE IF NOT EXISTS proxy.proxy_routes (
     CONSTRAINT proxy_routes_auth_method_check CHECK (auth_method IN ('none', 'session'))
 );
 
-CREATE INDEX IF NOT EXISTS proxy.proxy_routes_enabled_idx ON proxy.proxy_routes (enabled);
-CREATE INDEX IF NOT EXISTS proxy.proxy_routes_priority_idx ON proxy.proxy_routes (priority DESC);
+CREATE INDEX IF NOT EXISTS proxy_routes_enabled_idx ON proxy.proxy_routes (enabled);
+CREATE INDEX IF NOT EXISTS proxy_routes_priority_idx ON proxy.proxy_routes (priority DESC);
